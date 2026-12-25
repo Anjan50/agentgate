@@ -1,0 +1,8 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+httpx>=0.27
+pyyaml>=6
+python-multipart>=0.0.9
+# The two outside scan engines. Pinned to the versions this project was tested with.
+skillspector==2.14.0
+cisco-ai-mcp-scanner==4.8.9
