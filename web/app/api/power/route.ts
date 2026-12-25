@@ -27,5 +27,7 @@ export async function POST(request: Request) {
   } catch (error) {
     return NextResponse.json({ detail: (error as Error).message }, { status: 400 });
   }
-  return NextResponse.json(await getPower(true));
+  // The server's address stays on this side: the browser only needs the state.
+  const power = await getPower(true);
+  return NextResponse.json({ mode: power.mode, state: power.state, ready: power.ready, detail: power.detail });
 }

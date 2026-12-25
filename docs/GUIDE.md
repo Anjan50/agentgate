@@ -152,6 +152,8 @@ When two engines flag the same line, you can trust it more. That is the "2 engin
 
 **The power switch, step by step.** You press Start. Vercel checks your cookie, then calls AWS `StartInstances` with a key that is only allowed to touch that one instance. The page polls `/api/power`. EC2 says "running" after about 30 seconds, but the API needs a little longer, so the page shows "starting" until the API's health check answers. Later, when nobody has used it for 20 minutes, the server runs `shutdown` on itself. The instance is configured so that shutdown means *stop*, and a stopped instance costs only its disk.
 
+**The free route: Render instead of EC2.** The same switch has a second mode. The backend is packed into one Docker container (`backend/Dockerfile`) and runs on Render's free plan. Start and Stop call Render's `resume` and `suspend` instead of the AWS calls; nothing else in the app changes. Two things differ. Render puts an idle free server to sleep by itself and wakes it on the next visit, so the server's own shutdown timer is switched off. And the free server's disk is wiped on every sleep, so scan history does not survive. The free server is also small (0.1 CPU, 512 MB): a scan that takes 7 seconds on a laptop took about 2 minutes under those limits. Steps are in `infra/RENDER.md`.
+
 ## 5. How it was built
 
 Read the code in this order. Each file is short and has one job.
@@ -171,7 +173,9 @@ Read the code in this order. Each file is short and has one job.
 
 **How it was verified.** 33 automated tests in `backend/tests/test_gate.py`, which include running the two real scanners on the samples. Then by hand through the running app: the poisoned MCP sample fails, the risky skill fails with 12 high findings, the fixed skill passes and shows "14 fixed", and a real skill folder from GitHub (`anthropics/skills`, `skills/pdf`) scanned in 6.7 seconds with both engines. Seven access checks were run against the live app: no API key, unknown proxy path, policy edit without sign-in, a faked admin header, power switch without sign-in and wrong password are all refused.
 
-**Not verified yet:** the real AWS start/stop and the EC2 setup script. No AWS resources were created. The signed-in Admin page was tested through its API, not by eye.
+**The Render route** was checked on a PC: the container was run with Render's free limits (it scanned the same samples, peak memory about 325 MB), and the switch was run against a stand-in for Render's API (stop, start, refused without sign-in, wrong API key).
+
+**Not verified yet:** a real Render account, the real AWS start/stop and the EC2 setup script. No AWS resources were created. The signed-in Admin page was tested through its API, not by eye.
 
 ## 6. Securing the gate itself
 
@@ -187,6 +191,7 @@ A scanner is a target: it accepts links from strangers and reads hostile files. 
 | Someone calls the backend directly | Every data route needs the shared API key. Only Vercel's server side has it. |
 | Someone guesses the admin password | 400 ms delay on every try, 5 tries per 10 minutes, timing-safe compare. |
 | The Vercel AWS key leaks | It can start, stop and describe one instance. It cannot create, delete or read anything. |
+| The Vercel Render key leaks | Weaker: a Render API key covers the whole workspace. Keep that workspace for this app only, and delete the key in Render. |
 | A leaked secret ends up in our database | Secret matches are redacted before they are stored. |
 
 ## 7. Tradeoffs

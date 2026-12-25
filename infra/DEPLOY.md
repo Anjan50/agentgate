@@ -1,4 +1,6 @@
-# Deploying AgentGate
+# Deploying AgentGate on AWS
+
+> No AWS credit? **[RENDER.md](RENDER.md)** is the free route: the same app with the server on Render instead of EC2.
 
 Status: the app is tested locally. **These AWS and Vercel steps have not been run yet.** Follow them once, and fix this file where reality differs.
 

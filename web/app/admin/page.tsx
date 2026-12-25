@@ -76,13 +76,13 @@ function PowerPanel() {
       <h2>Scanner power</h2>
       <div className="row">
         <span className="pill"><span className={`dot ${state}`} />{state}</span>
-        {power?.mode === "aws" ? (
+        {power && power.mode !== "local" ? (
           <>
             <button className="btn" disabled={busy || moving || state === "running"} onClick={() => switchTo("start")}>Start server</button>
             <button className="btn danger" disabled={busy || moving || state !== "running"} onClick={() => switchTo("stop")}>Stop server</button>
           </>
         ) : (
-          <span className="muted small">Local mode: start and stop the backend yourself in a terminal. The switch appears once the AWS settings are added.</span>
+          <span className="muted small">Local mode: start and stop the backend yourself in a terminal. The switch appears once the Render or AWS settings are added.</span>
         )}
       </div>
       {error && <div className="note fail spaced" role="alert">{error}</div>}
@@ -93,7 +93,9 @@ function PowerPanel() {
           {health.pending} scan(s) in progress.{" "}
           {health.idle_shutdown_minutes > 0
             ? `Switches itself off after ${health.idle_shutdown_minutes} idle minutes (idle for ${Math.floor(health.idle_seconds / 60)} now).`
-            : "Auto switch-off is disabled."}
+            : power?.mode === "render"
+              ? "Render puts the server to sleep after 15 idle minutes, and the next visit wakes it. Stop server keeps it off."
+              : "Auto switch-off is disabled."}
         </p>
       )}
     </div>

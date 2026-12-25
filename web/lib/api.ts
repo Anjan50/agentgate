@@ -1,6 +1,6 @@
 // Small browser-side helpers shared by the pages.
 export type PowerInfo = {
-  mode: "local" | "aws";
+  mode: "local" | "render" | "aws";
   state: "running" | "stopped" | "starting" | "stopping" | "unknown";
   ready: boolean;
   detail?: string;

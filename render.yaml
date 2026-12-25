@@ -1,0 +1,13 @@
+# Render Blueprint: creates the scan API as one free web service.
+# In Render: New > Blueprint > pick this repository. Render asks for GATE_API_KEY while it sets up.
+services:
+  - type: web
+    name: agentgate-api
+    runtime: docker
+    plan: free # 0.1 CPU, 512 MB. Sleeps after 15 idle minutes, wakes on the next request.
+    rootDir: backend
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: GATE_API_KEY # Must equal GATE_API_KEY on Vercel.
+        sync: false
