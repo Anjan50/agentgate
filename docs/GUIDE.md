@@ -154,6 +154,8 @@ When two engines flag the same line, you can trust it more. That is the "2 engin
 
 **The free route: Render instead of EC2.** The same switch has a second mode. The backend is packed into one Docker container (`backend/Dockerfile`) and runs on Render's free plan. Start and Stop call Render's `resume` and `suspend` instead of the AWS calls; nothing else in the app changes. Two things differ. Render puts an idle free server to sleep by itself and wakes it on the next visit, so the server's own shutdown timer is switched off. And the free server's disk is wiped on every sleep, so scan history does not survive. The free server is also small (0.1 CPU, 512 MB): a scan that takes 7 seconds on a laptop took about 2 minutes under those limits. Steps are in `infra/RENDER.md`.
 
+**What the pages show.** The home page has the scan form, three one-click examples and the recent scans with a letter grade each. While a scan runs, the report page shows which step it is on (download, AgentGate rules, the outside engine, deciding). The finished report has the verdict, a grade from A to F (A is risk 0, B under 10, C under 30, D under 60, F is 60 or more), findings counted by type of risk, how many findings two engines agree on, and a findings list you can search, filter and group by file. The **How it works** page explains all of this on the site itself, lists every AgentGate rule, and has a GitHub Actions snippet that fails a pull request when the verdict is fail. The rule list on that page is `web/lib/rules.json`, written by `python backend/tools/export_rules.py`; a test fails if it drifts from the engine.
+
 ## 5. How it was built
 
 Read the code in this order. Each file is short and has one job.

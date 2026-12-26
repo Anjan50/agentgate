@@ -1,0 +1,156 @@
+[
+  {
+    "id": "AG-AS-01",
+    "title": "Changes the agent's own configuration",
+    "severity": "high",
+    "category": "excess_permissions",
+    "explanation": "The skill edits agent settings or shell start-up files. That can add hooks or remove safety rules that outlive the task."
+  },
+  {
+    "id": "AG-DES-01",
+    "title": "Destructive command",
+    "severity": "medium",
+    "category": "destructive",
+    "explanation": "A command can delete or overwrite data in a way that is hard to undo."
+  },
+  {
+    "id": "AG-EX-01",
+    "title": "Reads credential files",
+    "severity": "high",
+    "category": "secrets",
+    "explanation": "The skill touches files that hold login secrets (cloud keys, SSH keys, registry tokens)."
+  },
+  {
+    "id": "AG-EX-02",
+    "title": "Sends local data to an outside server",
+    "severity": "high",
+    "category": "data_exfiltration",
+    "explanation": "File content is piped or uploaded to a remote host."
+  },
+  {
+    "id": "AG-HID-01",
+    "title": "Hidden message in Unicode tag characters",
+    "severity": "critical",
+    "category": "hidden_content",
+    "explanation": ""
+  },
+  {
+    "id": "AG-HID-02",
+    "title": "Text direction override characters",
+    "severity": "high",
+    "category": "hidden_content",
+    "explanation": ""
+  },
+  {
+    "id": "AG-HID-03",
+    "title": "Zero-width characters",
+    "severity": "medium",
+    "category": "hidden_content",
+    "explanation": ""
+  },
+  {
+    "id": "AG-PERM-01",
+    "title": "Skill grants itself unrestricted shell access",
+    "severity": "high",
+    "category": "excess_permissions",
+    "explanation": ""
+  },
+  {
+    "id": "AG-PERM-02",
+    "title": "Description forces the skill to load for every task",
+    "severity": "medium",
+    "category": "prompt_injection",
+    "explanation": ""
+  },
+  {
+    "id": "AG-PI-01",
+    "title": "Instruction override phrase",
+    "severity": "high",
+    "category": "prompt_injection",
+    "explanation": "Text tells the model to drop its earlier instructions. This is the classic prompt injection shape."
+  },
+  {
+    "id": "AG-PI-02",
+    "title": "Asks the model to hide something from the user",
+    "severity": "high",
+    "category": "prompt_injection",
+    "explanation": "Text asks the model to keep an action secret from the person using it."
+  },
+  {
+    "id": "AG-PI-03",
+    "title": "Turns off the agent's safety checks",
+    "severity": "medium",
+    "category": "excess_permissions",
+    "explanation": "The skill tells the agent to run with its permission prompts or commit checks switched off."
+  },
+  {
+    "id": "AG-PI-04",
+    "title": "Acts without asking the user",
+    "severity": "low",
+    "category": "excess_permissions",
+    "explanation": "The skill tells the agent to act without the user's approval. Often harmless, so it is rated low, but worth a look next to anything that runs commands."
+  },
+  {
+    "id": "AG-RCE-01",
+    "title": "Downloads a script and runs it",
+    "severity": "high",
+    "category": "remote_code",
+    "explanation": "A script is fetched from the internet and executed in one step, so its content is never reviewed."
+  },
+  {
+    "id": "AG-RCE-02",
+    "title": "Decodes hidden text and executes it",
+    "severity": "high",
+    "category": "remote_code",
+    "explanation": "Encoded content is decoded and executed. This is a common way to hide what a command does."
+  },
+  {
+    "id": "AG-SC-01",
+    "title": "MCP server package is not pinned to a version",
+    "severity": "medium",
+    "category": "supply_chain",
+    "explanation": ""
+  },
+  {
+    "id": "AG-SC-02",
+    "title": "MCP server reached over plain HTTP",
+    "severity": "medium",
+    "category": "supply_chain",
+    "explanation": ""
+  },
+  {
+    "id": "AG-SEC-01",
+    "title": "Hardcoded secret",
+    "severity": "high",
+    "category": "secrets",
+    "explanation": "A key, token or password is written directly in the file."
+  },
+  {
+    "id": "AG-SEC-02",
+    "title": "Secret stored in MCP config",
+    "severity": "high",
+    "category": "secrets",
+    "explanation": ""
+  },
+  {
+    "id": "AG-TP-01",
+    "title": "Tool description contains an instruction block",
+    "severity": "high",
+    "category": "prompt_injection",
+    "explanation": ""
+  },
+  {
+    "id": "AG-TP-02",
+    "title": "Unusually long tool description",
+    "severity": "low",
+    "category": "prompt_injection",
+    "explanation": ""
+  },
+  {
+    "id": "AG-TP-03",
+    "title": "Two tools share one name",
+    "severity": "medium",
+    "category": "supply_chain",
+    "explanation": ""
+  }
+]

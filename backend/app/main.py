@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from . import config, fetch, gate, pipeline, store
+from .engines import native
 
 
 @asynccontextmanager
@@ -60,6 +61,11 @@ def health():
     }
 
 
+@app.get("/api/rules", dependencies=[Depends(require_key)])
+def list_rules():
+    return {"engine": native.ENGINE, "version": native.VERSION, "rules": native.catalogue()}
+
+
 @app.post("/api/scans", dependencies=[Depends(require_key)])
 def create_scan(body: ScanRequest):
     if body.kind == "repo":
@@ -104,6 +110,7 @@ def get_scan(scan_id: str):
     scan = _scan_or_404(scan_id)
     if scan["status"] in ("queued", "running"):
         pipeline.touch()
+        scan["stage"] = pipeline.stage_of(scan_id)
     return scan
 
 

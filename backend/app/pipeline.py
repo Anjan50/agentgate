@@ -22,6 +22,12 @@ from .models import SEVERITIES, EngineRun
 _jobs: "queue.Queue[tuple[str, dict]]" = queue.Queue()
 _last_activity = time.time()
 _started = False
+# What each running scan is doing right now. Kept in memory only: it is gone the moment the scan ends.
+_stages: dict[str, str] = {}
+
+
+def stage_of(scan_id: str) -> str:
+    return _stages.get(scan_id, "")
 
 
 def touch() -> None:
@@ -72,12 +78,15 @@ def run_scan(scan_id: str, job: dict) -> None:
     workdir = Path(tempfile.mkdtemp(prefix="gate-"))
     try:
         store.update(scan_id, status="running")
+        _stages[scan_id] = "fetch"
         results = []
         if job["kind"] == "mcp_tools":
             tools = parse_tools(job["tools_json"])
             tools_file = workdir / "tools.json"
             tools_file.write_text(json.dumps({"tools": tools}), encoding="utf-8")
+            _stages[scan_id] = "rules"
             results.append(_native(lambda: native.scan_mcp_tools(tools)))
+            _stages[scan_id] = "mcp-scanner"
             results.append(external.run_mcp_scanner(tools_file))
             scanned = {"tools": len(tools)}
         else:
@@ -85,10 +94,13 @@ def run_scan(scan_id: str, job: dict) -> None:
                 root = fetch.unpack_zip(Path(job["zip_path"]).read_bytes(), workdir / "src")
             else:
                 root = fetch.download_github(fetch.parse_github_url(job["url"]), workdir / "src")
+            _stages[scan_id] = "rules"
             results.append(_native(lambda: native.scan_directory(root)))
+            _stages[scan_id] = "skillspector"
             results.append(external.run_skillspector(root))
             scanned = {"files": sum(1 for p in root.rglob("*") if p.is_file())}
 
+        _stages[scan_id] = "decide"
         engines = [run for _, run in results]
         findings = gate.merge([f for found, _ in results for f in found])
         policy = gate.parse_policy(gate.load_policy_text())
@@ -110,6 +122,7 @@ def run_scan(scan_id: str, job: dict) -> None:
     except Exception as error:  # noqa: BLE001 - never let one scan kill the worker
         store.update(scan_id, status="error", finished=time.time(), error=f"Unexpected error: {error.__class__.__name__}")
     finally:
+        _stages.pop(scan_id, None)
         shutil.rmtree(workdir, ignore_errors=True)  # scanned code never stays on disk
         if job.get("zip_path"):
             Path(job["zip_path"]).unlink(missing_ok=True)

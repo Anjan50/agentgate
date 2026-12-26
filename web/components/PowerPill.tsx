@@ -22,9 +22,9 @@ export function PowerPill() {
   const power = usePower();
   const state = power?.state ?? "unknown";
   return (
-    <span className="pill" role="status">
+    <span className="pill" role="status" title={power ? WORDS[state] : "Checking"}>
       <span className={`dot ${state}`} />
-      {power ? WORDS[state] : "Checking"}
+      <span className="pill-word">{power ? WORDS[state] : "Checking"}</span>
     </span>
   );
 }

@@ -5,6 +5,7 @@ It reads the files (never runs them), checks them with three scan engines, appli
 **PASS**, **WARN** or **FAIL** with the reason and the fix for every finding.
 
 - New here? Read **[docs/GUIDE.md](docs/GUIDE.md)**: what it is, how to use it, how it works, and the tradeoffs.
+- Live site: https://agentgate-nine-gamma.vercel.app (its **How it works** page explains the checks, the verdict and the architecture).
 - Going live? Read **[infra/RENDER.md](infra/RENDER.md)** (free: Vercel + Render) or **[infra/DEPLOY.md](infra/DEPLOY.md)** (AWS).
 
 ## Run it locally
@@ -45,7 +46,7 @@ backend/app/
   store.py            SQLite storage
   main.py             HTTP API
 web/
-  app/                pages (scan, report, admin) and server routes (login, power, proxy)
+  app/                pages (scan, report, how it works, admin) and server routes (login, power, proxy)
   lib/                session cookie, power switch (Render or EC2)
 samples/              one safe skill, one risky skill, one poisoned MCP tool list
 infra/                deploy guides (Render, AWS), EC2 setup script, IAM policy

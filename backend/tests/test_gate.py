@@ -259,3 +259,29 @@ def test_api_end_to_end(monkeypatch):
         admin = dict(headers, **{"X-Gate-Admin": "1"})
         assert client.put("/api/policy", json={"text": "fail_on: [oops]"}, headers=admin).status_code == 400
         assert client.put("/api/policy", json={"text": gate.DEFAULT_POLICY}, headers=admin).status_code == 200
+
+
+def test_rule_catalogue_lists_every_rule_once():
+    rules = native.catalogue()
+    ids = [rule["id"] for rule in rules]
+    assert len(ids) == len(set(ids))
+    assert {"AG-PI-01", "AG-HID-01", "AG-PERM-01", "AG-SC-01", "AG-TP-01", "AG-SEC-02"} <= set(ids)
+    assert all(rule["severity"] in ("critical", "high", "medium", "low") and rule["title"] for rule in rules)
+    # Every rule that fires on the risky sample must be in the catalogue.
+    fired = {f.rule_id for f in native.scan_directory(SAMPLES / "risky-skill")}
+    assert fired and fired <= set(ids)
+
+
+def test_web_rule_snapshot_matches_the_engine():
+    """The How it works page ships a copy of the catalogue so it loads while the scanner sleeps."""
+    snapshot = Path(__file__).resolve().parents[2] / "web" / "lib" / "rules.json"
+    assert json.loads(snapshot.read_text(encoding="utf-8")) == native.catalogue(), \
+        "Run: python backend/tools/export_rules.py"
+
+
+def test_running_scan_reports_its_stage():
+    assert pipeline.stage_of("000000000000") == ""
+    pipeline._stages["abc"] = "rules"
+    assert pipeline.stage_of("abc") == "rules"
+    pipeline._stages.pop("abc")
+

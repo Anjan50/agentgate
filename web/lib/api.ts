@@ -15,6 +15,7 @@ export type Finding = {
 
 export type Scan = {
   id: string; kind: string; label: string; status: "queued" | "running" | "done" | "error";
+  stage?: string;
   created: number; finished: number | null; verdict: "pass" | "warn" | "fail" | null; score: number | null; error: string | null;
   counts?: Record<string, number> | null;
   findings?: Finding[];
@@ -47,3 +48,32 @@ export function ago(seconds: number): string {
   if (diff < 86400) return `${Math.floor(diff / 3600)} h ago`;
   return new Date(seconds * 1000).toLocaleDateString();
 }
+
+export const SEVERITIES = ["critical", "high", "medium", "low"] as const;
+
+// One letter for the whole scan, from the risk score. The verdict still comes from the policy.
+export function grade(score: number | null | undefined): "A" | "B" | "C" | "D" | "F" | "?" {
+  if (score === null || score === undefined) return "?";
+  if (score === 0) return "A";
+  if (score < 10) return "B";
+  if (score < 30) return "C";
+  if (score < 60) return "D";
+  return "F";
+}
+
+export function duration(seconds: number): string {
+  const whole = Math.max(0, Math.round(seconds));
+  return whole < 60 ? `${whole} s` : `${Math.floor(whole / 60)} min ${whole % 60} s`;
+}
+
+export const CATEGORY_HELP: Record<string, string> = {
+  prompt_injection: "Text that tells the model to ignore its rules or keep secrets from you.",
+  data_exfiltration: "Commands that send your files to another server.",
+  secrets: "Reading key files, or keys written into the code.",
+  remote_code: "Downloading a script and running it in one step.",
+  destructive: "Commands that delete or overwrite data.",
+  excess_permissions: "Unlimited shell access, or switching off safety prompts.",
+  hidden_content: "Invisible characters a person cannot see but a model reads.",
+  supply_chain: "Unpinned packages and plain-HTTP MCP servers.",
+};
+

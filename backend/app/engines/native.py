@@ -253,3 +253,20 @@ def scan_mcp_tools(tools: list[dict]) -> list[Finding]:
                                     "Duplicate names let one tool shadow another, so the model may call the wrong one.",
                                     "Give every tool a unique name."))
     return findings
+
+
+_INLINE_RULE = re.compile(r'Finding\(ENGINE, "(AG-[A-Z]+-\d+)", "([^"]+)", "(\w+)", "(\w+)"')
+
+
+def catalogue() -> list[dict]:
+    """Every rule this engine can raise, for the "How it works" page.
+
+    Line rules are data already. The rest are written inside functions, so they are read
+    from this file's own source: a new rule shows up here without a second list to maintain.
+    """
+    rules = [{"id": r[0], "title": r[1], "severity": r[2], "category": r[3], "explanation": r[5]} for r in LINE_RULES]
+    source = Path(__file__).read_text(encoding="utf-8")
+    for rule_id, title, severity, category in _INLINE_RULE.findall(source):
+        rules.append({"id": rule_id, "title": title, "severity": severity, "category": category, "explanation": ""})
+    return sorted(rules, key=lambda rule: rule["id"])
+
